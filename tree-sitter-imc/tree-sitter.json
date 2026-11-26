@@ -1,0 +1,14 @@
+{
+  "grammars": [
+    {
+      "name": "imc",
+      "camelcase": "Imc",
+      "scope": "source.imc",
+      "path": ".",
+      "file-types": ["imc"]
+    }
+  ],
+  "metadata": {
+    "version": "0.0.1"
+  }
+}

@@ -1,0 +1,14 @@
+# Service settings
+server.host = "127.0.0.1"
+server.port = 8080
+server.enabled = true
+
+retry = {
+    delays = [0.25, 1.0, 2e1],
+    message = "Line 1\nLine 2 # part of the string",
+}
+
+profiles = [
+    { name = "local", enabled = true },
+    { name = "\u6D4B\u8BD5", enabled = false },
+]

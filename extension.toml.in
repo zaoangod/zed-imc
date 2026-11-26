@@ -1,0 +1,6 @@
+id = "imc"
+name = "IMC"
+version = "0.0.1"
+schema_version = 1
+description = "Syntax highlighting and editing support for IMC configuration files."
+languages = ["languages/imc"]

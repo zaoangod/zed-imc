@@ -1,0 +1,124 @@
+==================
+Empty document
+==================
+
+---
+
+(document)
+
+==================
+Comment-only document
+==================
+
+# 配置
+
+# end
+
+---
+
+(document (comment) (comment))
+
+==================
+Dotted keys and scalar types
+==================
+
+$schema._version2 = +007
+window.offset = -3
+window.scale = 5.
+ratio = -2.5E-2
+true = [true, false,]
+power = 1e3 # units
+
+---
+
+(document
+  (pair key: (key (key_segment) (key_segment)) value: (integer))
+  (pair key: (key (key_segment) (key_segment)) value: (integer))
+  (pair key: (key (key_segment) (key_segment)) value: (float))
+  (pair key: (key (key_segment)) value: (float))
+  (pair key: (key (key_segment)) value: (array (boolean) (boolean)))
+  (pair key: (key (key_segment)) value: (float))
+  (comment))
+
+==================
+Strings, escapes and literal punctuation
+==================
+
+text = "中文#[]{}"
+empty = ""
+quoted = "true"
+escapes = "\b\t\n\f\r\"\\\u4E2D\U0001F600" # tail
+
+---
+
+(document
+  (pair key: (key (key_segment)) value: (string))
+  (pair key: (key (key_segment)) value: (string))
+  (pair key: (key (key_segment)) value: (string))
+  (pair
+    key: (key (key_segment))
+    value: (string
+      (escape_sequence) (escape_sequence) (escape_sequence)
+      (escape_sequence) (escape_sequence) (escape_sequence)
+      (escape_sequence) (escape_sequence) (escape_sequence)))
+  (comment))
+
+==================
+Nested objects and arrays with comments and trailing commas
+==================
+
+encoder = {
+    # 词库规则
+    rules = [
+        { length_equal = 2, formula = "AaAbBaBb" },
+        { length_in_range = [4, 10], formula = "AaBaCaZa" },
+    ], # end rules
+    extra.options = {},
+}
+empty = [
+    # reserved
+]
+matrix = [[1], [], ["text"]]
+
+---
+
+(document
+  (pair
+    key: (key (key_segment))
+    value: (object
+      (comment)
+      (pair
+        key: (key (key_segment))
+        value: (array
+          (object
+            (pair key: (key (key_segment)) value: (integer))
+            (pair key: (key (key_segment)) value: (string)))
+          (object
+            (pair key: (key (key_segment)) value: (array (integer) (integer)))
+            (pair key: (key (key_segment)) value: (string)))))
+      (comment)
+      (pair key: (key (key_segment) (key_segment)) value: (object))))
+  (pair key: (key (key_segment)) value: (array (comment)))
+  (pair
+    key: (key (key_segment))
+    value: (array (array (integer)) (array) (array (string)))))
+
+==================
+Container separators may follow a comment on the next line
+==================
+
+settings = { enabled = true # flag
+    , levels = [1 # first
+    , 2], }
+
+---
+
+(document
+  (pair
+    key: (key (key_segment))
+    value: (object
+      (pair key: (key (key_segment)) value: (boolean))
+      (comment)
+      (pair
+        key: (key (key_segment))
+        value: (array (integer) (comment) (integer))))))

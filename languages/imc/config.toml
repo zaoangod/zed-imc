@@ -1,0 +1,11 @@
+name = "IMC"
+grammar = "imc"
+path_suffixes = ["imc"]
+line_comments = ["# "]
+word_characters = ["$"]
+autoclose_before = ",]}"
+brackets = [
+    { start = "{", end = "}", close = true, newline = true, not_in = ["string", "comment"] },
+    { start = "[", end = "]", close = true, newline = true, not_in = ["string", "comment"] },
+    { start = '"', end = '"', close = true, newline = false, not_in = ["string", "comment"] },
+]

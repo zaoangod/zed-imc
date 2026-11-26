@@ -1,0 +1,149 @@
+==================
+Top-level pairs require a line break
+:error
+==================
+
+first = "Tom" last = "Preston-Werner"
+
+---
+
+==================
+A value must begin on the same line as its key
+:error
+==================
+
+name =
+"demo"
+
+---
+
+==================
+A comment cannot split a pair
+:error
+==================
+
+server = { port # note
+    = 8080 }
+
+---
+
+==================
+Whitespace before a key separator is invalid
+:error
+==================
+
+app .name = "demo"
+
+---
+
+==================
+Whitespace after a key separator is invalid
+:error
+==================
+
+app. name = "demo"
+
+---
+
+==================
+A key segment cannot start with a digit
+:error
+==================
+
+app.2name = 1
+
+---
+
+==================
+Missing comma between object members
+:error
+==================
+
+window = {
+    width = 1280
+    height = 720
+}
+
+---
+
+==================
+Missing comma between array elements
+:error
+==================
+
+ports = [8080 8081]
+
+---
+
+==================
+Unsupported escape in a string
+:error
+==================
+
+path = "\x41"
+
+---
+
+==================
+Incomplete Unicode escape
+:error
+==================
+
+symbol = "\u123"
+
+---
+
+==================
+Physical newline in a string
+:error
+==================
+
+name = "first
+second"
+
+---
+
+==================
+Invalid bare value
+:error
+==================
+
+enabled = TRUE
+
+---
+
+==================
+A decimal literal needs an initial digit
+:error
+==================
+
+ratio = .5
+
+---
+
+==================
+An array rejects mixed numeric types
+:error
+==================
+
+ports = [1, 2.0]
+
+---
+
+==================
+Unicode escapes must identify a scalar value
+:error
+==================
+
+symbol = "\uD800"
+
+---
+
+==================
+Unicode escapes cannot exceed U+10FFFF
+:error
+==================
+
+symbol = "\U00110000"
+
+---
