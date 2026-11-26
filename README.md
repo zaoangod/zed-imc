@@ -32,10 +32,14 @@ Then rebuild the development extension in Zed. The [language queries](languages/
 
 ## Preparing a registry release
 
-Keep the grammar and extension in the same public Git repository. Commit any changes to `tree-sitter-imc/` first. Then run the following command from the project root, substituting the public clone URL and the name to display in Zed.
+Keep the grammar and extension in the same public Git repository. Commit any changes to `tree-sitter-imc/` first. Then run the following command from the project root.
 
 ```sh
-python3 scripts/prepare-release.py --repository "$PUBLIC_REPOSITORY_URL" --author "$EXTENSION_AUTHOR"
+python3 scripts/prepare-release.py --repository https://github.com/zaoangod/zed-imc.git
 ```
 
-The command writes `extension.toml` with the latest committed grammar revision and its subdirectory. Commit the generated manifest and the project's chosen license in the repository root. After the branch is publicly accessible, install that commit as a development extension using the project root to verify the public build. The [Zed publishing guide](https://zed.dev/docs/extensions/publishing/publishing-guide) explains how to submit it to the extension registry.
+The command writes `extension.toml` with the latest committed grammar revision and its subdirectory. Commit the generated manifest. After the branch is publicly accessible, install that commit as a development extension using the project root to verify the public build. The [Zed publishing guide](https://zed.dev/docs/extensions/publishing/publishing-guide) explains how to submit it to the extension registry.
+
+## License
+
+Copyright (c) 2026 zaoangod. Licensed under the [MIT License](LICENSE).

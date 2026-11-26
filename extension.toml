@@ -1,0 +1,13 @@
+id = "imc"
+name = "IMC"
+version = "0.0.1"
+schema_version = 1
+description = "Syntax highlighting and editing support for IMC configuration files."
+authors = ["zaoangod"]
+languages = ["languages/imc"]
+repository = "https://github.com/zaoangod/zed-imc.git"
+
+[grammars.imc]
+repository = "https://github.com/zaoangod/zed-imc.git"
+rev = "df88c1e2013bd44d261400ac730be9f37cbb4e9f"
+path = "tree-sitter-imc"

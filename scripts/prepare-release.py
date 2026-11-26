@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
@@ -10,12 +11,12 @@ from urllib.parse import urlsplit
 
 args = argparse.ArgumentParser(description=__doc__)
 args.add_argument("--repository", required=True, help="Public HTTPS clone URL")
-args.add_argument("--author", required=True, help="Name to display in the Zed registry")
+args.add_argument("--author", help="Override the author listed in extension.toml.in")
 options = args.parse_args()
 url = urlsplit(options.repository)
 if url.scheme != "https" or not url.hostname or url.username is not None or url.query or url.fragment:
     args.error("Use an HTTPS repository URL without credentials, query parameters, or a fragment.")
-if not options.author.strip():
+if options.author is not None and not options.author.strip():
     args.error("The author name is empty.")
 
 root = Path(__file__).resolve().parents[1]
@@ -30,9 +31,11 @@ subprocess.run([*git, "cat-file", "-e", f"{revision}:{grammar}/src/parser.c"], c
 
 header = (root / "extension.toml.in").read_text(encoding="utf-8").rstrip()
 repository = json.dumps(options.repository, ensure_ascii=False)
-authors = json.dumps([options.author.strip()], ensure_ascii=False)
+if options.author is not None:
+    authors = json.dumps([options.author.strip()], ensure_ascii=False)
+    header = re.sub(r"^authors = .+$", lambda _: f"authors = {authors}", header, flags=re.MULTILINE)
 with NamedTemporaryFile(mode="w", dir=root, encoding="utf-8", delete=False) as tmp:
-    tmp.write(f'{header}\nauthors = {authors}\nrepository = {repository}\n\n'
+    tmp.write(f'{header}\nrepository = {repository}\n\n'
               f'[grammars.imc]\nrepository = {repository}\nrev = "{revision}"\npath = "{grammar}"\n')
 Path(tmp.name).replace(root / "extension.toml")
 print(f"Prepared extension.toml using grammar commit {revision}")
