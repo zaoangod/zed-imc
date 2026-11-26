@@ -1,45 +1,61 @@
 # IMC for Zed
 
-Open an `.imc` configuration file in Zed to highlight dotted keys, strings, escape sequences, numbers, booleans, and comments. Use the file outline to jump to a key, or toggle a `#` comment with the editor’s comment command. Objects and arrays support automatic indentation and matching brackets.
+This extension adds syntax highlighting and editing support for `.imc` configuration files. Use the file outline to jump to dotted keys such as `server.host`. Zed also matches brackets, indents nested objects and arrays, and toggles `#` line comments.
 
 ```imc
+# Server settings
 server.host = "127.0.0.1"
 server.port = 8080
-retry = { enabled = true, delays = [0.5, 1.0, 2e1] }
+retry = {
+    enabled = true,
+    delays = [0.5, 1.0, 2e1],
+}
 ```
 
-## Local installation
+## Install from source
 
-1. Run `python3 scripts/prepare-dev.py` from the project root. This requires Python 3 and Git.
-2. In Zed’s command palette, run **zed: install dev extension** and select the directory printed by the script.
-3. Open [settings.imc](examples/settings.imc). The status bar should show **IMC**. Use **outline: toggle** to navigate its keys.
+1. Clone the extension with Git.
 
-Zed downloads the WASI SDK when needed. The repository includes the generated C parser. If you move the checkout, run the script again and select the new directory in Zed.
+   ```sh
+   git clone https://github.com/zaoangod/zed-imc.git
+   ```
 
-## Grammar development
+2. In Zed’s command palette, run **zed: install dev extension** and select the cloned **`zed-imc`** folder containing `extension.toml`. Zed fetches the pinned grammar and downloads the WASI SDK if needed.
+3. Open [examples/settings.imc](examples/settings.imc). The status bar should show **IMC**. Run **outline: toggle** and search for `server.port` to check navigation.
 
-The grammar follows the [oime-imc syntax specification](https://gitee.com/oime/oime-imc/blob/61807b501fded03b5875856499b76421d87e528d/SYNTAX.md). Save configuration files as UTF-8 without a BOM for compatibility with `oime-imc`. The Rust parser checks duplicate keys, path conflicts, numeric bounds, and nesting depth.
+If installation fails, run **zed: open log** and look for the IMC build error. [Zed’s guide to development extensions](https://zed.dev/docs/extensions/developing-extensions)
 
-After editing [grammar.js](tree-sitter-imc/grammar.js), regenerate and test the parser with Node.js and Tree-sitter CLI 0.25.10:
+## Writing IMC
+
+Put each top-level assignment on its own line. Inside objects and arrays, separate entries with commas. A trailing comma is allowed. Each array’s direct elements must have the same type, so use `[1.0, 2.5]` for a list of floats. A `#` inside a double-quoted string is part of its value.
+
+Save files as UTF-8 without a BOM for compatibility with `oime-imc`. Syntax highlighting shows the structure of the file. Use the Rust parser to validate duplicate keys, conflicting paths, numeric bounds, and nesting depth. [IMC syntax specification](https://gitee.com/oime/oime-imc/blob/61807b501fded03b5875856499b76421d87e528d/SYNTAX.md)
+
+## Develop and test
+
+Syntax rules live in [grammar.js](tree-sitter-imc/grammar.js). The [Zed language configuration and queries](languages/imc) control file detection, highlighting, indentation, bracket matching, and the outline.
+
+From the project root, use Node.js, Tree-sitter CLI 0.25.10 (on your `PATH`), and Python 3 to regenerate and test the grammar.
 
 ```sh
 (cd tree-sitter-imc && tree-sitter generate --abi 14 && tree-sitter test)
 python3 tests/test_zed_queries.py
-python3 scripts/prepare-dev.py
 ```
 
-Then rebuild the development extension in Zed. The [language queries](languages/imc) control highlighting, indentation, bracket matching, and the outline.
+To try local edits before pushing them, run `python3 scripts/prepare-dev.py`. In Zed, run **zed: install dev extension** and select **`build/dev`**. This manifest uses a local grammar snapshot. After changing the grammar, regenerate the parser, rerun the preparation script, and rebuild the development extension in Zed. If you move the checkout, rerun the script and select its new output directory.
 
-## Preparing a registry release
+## Prepare a registry release
 
-Keep the grammar and extension in the same public Git repository. Commit any changes to `tree-sitter-imc/` first. Then run the following command from the project root.
+1. Set the extension version in [extension.toml.in](extension.toml.in). If the grammar changed, commit its source and regenerated files under `tree-sitter-imc/` first.
+2. Generate the release manifest from the project root.
 
-```sh
-python3 scripts/prepare-release.py --repository https://github.com/zaoangod/zed-imc.git
-```
+   ```sh
+   python3 scripts/prepare-release.py --repository https://github.com/zaoangod/zed-imc.git
+   ```
 
-The command writes `extension.toml` with the latest committed grammar revision and its subdirectory. Commit the generated manifest. After the branch is publicly accessible, install that commit as a development extension using the project root to verify the public build. The [Zed publishing guide](https://zed.dev/docs/extensions/publishing/publishing-guide) explains how to submit it to the extension registry.
+3. Commit the generated `extension.toml` and push the release commit to a public branch. From a fresh clone at that commit, follow **Install from source** to test the exact version being submitted.
+4. In a fork of `zed-industries/extensions`, register this repository under `extensions/imc` and set its version in the registry’s `extensions.toml` to match the release manifest. Run `pnpm sort-extensions` before opening the pull request. [Zed’s publishing guide](https://zed.dev/docs/extensions/publishing/publishing-guide)
 
 ## License
 
-Copyright (c) 2026 zaoangod. Licensed under the [MIT License](LICENSE).
+Copyright (c) 2026 zaoangod. The extension uses the [MIT License](LICENSE). The bundled Tree-sitter headers include their [upstream license](tree-sitter-imc/src/tree_sitter/LICENSE).
